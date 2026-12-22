@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 아케이드 게임 생성기 — Google AI Studio(Gemini)로 만드는 나만의 픽셀 게임</title>
+<meta name="description" content="질문 4개(주인공·세계·플레이 방식·악당)에 답하면 Gemini가 제목·스토리·픽셀 스프라이트·팔레트를 설계하고, 3D 오락기 화면에서 바로 플레이하는 무료 웹 게임 생성기. 한국어/영어, 설치 없음.">
+<meta name="keywords" content="AI 게임 생성기, 픽셀아트 게임, 레트로 아케이드, Google AI Studio, Gemini API, 바이브코딩, AI 게임 만들기, pixel art game generator">
+<link rel="canonical" href="https://djai32521.github.io/Arcade_Game_Generator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 아케이드 게임 생성기 — 질문 4개로 만드는 픽셀 게임">
+<meta property="og:description" content="주인공·세계·장르·악당만 고르면 Gemini가 픽셀 게임을 만들어 3D 오락기에 넣어 줍니다. 무료, 설치 없음.">
+<meta property="og:url" content="https://djai32521.github.io/Arcade_Game_Generator/">
+<meta property="og:image" content="https://djai32521.github.io/Arcade_Game_Generator/og.png">
+<meta name="theme-color" content="#14061f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"AI 아케이드 게임 생성기 (Arcade Game Generator)","url":"https://djai32521.github.io/Arcade_Game_Generator/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"Google AI Studio의 Gemini API로 질문 4개에 맞춘 픽셀아트 아케이드 게임을 생성하고 3D 오락기 화면에서 플레이하는 웹앱"}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">🕹️</span><div><b data-i18n="appName">AI 아케이드 게임 생성기</b><small data-i18n="tagline">Google AI Studio · Gemini로 만든 픽셀 게임 공장</small></div></div>
+  <div class="tools">
+    <button id="langBtn" class="ghost" aria-label="language">EN</button>
+    <button id="keyBtn" class="ghost" data-i18n="apiKey">API 키</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="heroTitle"></h1>
+    <p data-i18n="heroSub"></p>
+  </section>
+
+  <div class="layout">
+    <section class="card builder" id="builder">
+      <div class="q"><label for="aHero" data-i18n="q1"></label><input id="aHero" maxlength="40"><div class="chips" data-for="aHero" data-set="chipsHero"></div></div>
+      <div class="q"><label for="aWorld" data-i18n="q2"></label><input id="aWorld" maxlength="40"><div class="chips" data-for="aWorld" data-set="chipsWorld"></div></div>
+      <div class="q"><span class="lbl" data-i18n="q3"></span>
+        <div class="genres" role="radiogroup">
+          <label><input type="radio" name="genre" value="runner" checked><span><b>🏃</b><i data-i18n="gRunner"></i><small data-i18n="gRunnerS"></small></span></label>
+          <label><input type="radio" name="genre" value="shooter"><span><b>🚀</b><i data-i18n="gShooter"></i><small data-i18n="gShooterS"></small></span></label>
+          <label><input type="radio" name="genre" value="collector"><span><b>💎</b><i data-i18n="gCollector"></i><small data-i18n="gCollectorS"></small></span></label>
+        </div>
+      </div>
+      <div class="q"><label for="aVillain" data-i18n="q4"></label><input id="aVillain" maxlength="40"><div class="chips" data-for="aVillain" data-set="chipsVillain"></div></div>
+      <div class="row">
+        <button id="genBtn" class="primary big" data-i18n="generate"></button>
+        <button id="diceBtn" class="ghost" data-i18n="dice"></button>
+      </div>
+      <div id="status" class="status"></div>
+    </section>
+
+    <section class="arcadeCol">
+      <div class="stage" id="stage">
+        <div class="cab" id="cab">
+          <div class="side"></div>
+          <div class="front">
+            <div class="marquee"><span id="marquee">ARCADE</span></div>
+            <div class="bezel">
+              <div class="screen" id="screen" tabindex="0" aria-label="game screen">
+                <canvas id="game" width="256" height="224"></canvas>
+                <div class="scan"></div>
+                <div class="ov" id="ov"></div>
+              </div>
+            </div>
+            <div class="deck">
+              <div class="pad">
+                <button class="btn u" data-btn="u" aria-label="up">▲</button>
+                <button class="btn l" data-btn="l" aria-label="left">◀</button>
+                <span class="stick"></span>
+                <button class="btn r" data-btn="r" aria-label="right">▶</button>
+                <button class="btn d" data-btn="d" aria-label="down">▼</button>
+              </div>
+              <button class="start" id="startBtn" data-i18n="start">START</button>
+              <button class="abtn" data-btn="a" aria-label="A">A</button>
+            </div>
+            <div class="coin"><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="cabTools row">
+        <button id="viewBtn" class="ghost sm" data-i18n="flat"></button>
+        <button id="soundBtn" class="ghost sm"></button>
+        <button id="autoBtn" class="ghost sm" data-i18n="autoplay"></button>
+        <button id="shareBtn" class="ghost sm" data-i18n="share"></button>
+      </div>
+      <p class="hint" data-i18n="controls"></p>
+    </section>
+  </div>
+
+  <section class="card info" id="info"></section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="head"><h3 data-i18n="comment"></h3><button id="commentBtn" class="primary sm" data-i18n="commentBtn"></button></div>
+      <div id="comment" class="comment muted" data-i18n="commentEmpty"></div>
+    </div>
+    <div class="card"><h3 data-i18n="hiscore"></h3><ol id="scores" class="scores"></ol></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h3 data-i18n="presets"></h3><small class="muted" data-i18n="presetsSub"></small></div>
+    <div id="presets" class="shelf"></div>
+  </section>
+  <section class="card">
+    <h3 data-i18n="library"></h3>
+    <div id="library" class="shelf"></div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="foot"></span>
+  <a href="https://github.com/djai32521/Arcade_Game_Generator" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<dialog id="keyDlg">
+  <form method="dialog">
+    <h3 data-i18n="keyTitle">Gemini API 키 설정</h3>
+    <p class="muted" data-i18n="keyHelp"></p>
+    <label>API Key<input id="keyIn" type="password" placeholder="AIza..." autocomplete="off"></label>
+    <label><span data-i18n="model">모델</span><input id="modelIn" placeholder="gemini-2.5-flash"></label>
+    <div class="row end"><button value="cancel" class="ghost" data-i18n="cancel">취소</button><button id="keySave" value="ok" class="primary" data-i18n="save">저장</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="i18n.js"></script>
+<script src="sprites.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
