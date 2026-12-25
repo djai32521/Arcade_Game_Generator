@@ -250,7 +250,8 @@ function render() {
 
 function fitCab() {
   const w = $("#stage").clientWidth;
-  const k = Math.min(1, w / 440);
+  const short = matchMedia("(orientation:landscape) and (max-height:500px)").matches; // 휴대폰 가로: 화면 부분이 한눈에 들어오게
+  const k = Math.min(1, w / 440, short ? (innerHeight - 16) / 490 : 1);
   $("#stage").style.setProperty("--k", k);
   $("#stage").style.height = Math.round(700 * k) + "px";
 }
@@ -293,6 +294,7 @@ $("#diceBtn").onclick = () => {
 $("#genBtn").onclick = generate;
 $("#commentBtn").onclick = () => { $("#commentBtn").classList.remove("pulse"); commentary(); };
 $("#startBtn").onclick = () => { arcade.startOrSkip(); $("#screen").focus({ preventScroll: true }); };
+$("#tStart").onclick = () => $("#startBtn").click();
 $("#viewBtn").onclick = () => { state.flat = !state.flat; $("#cab").classList.toggle("flat", state.flat); render(); };
 $("#soundBtn").onclick = () => { arcade.sfx.on = !arcade.sfx.on; render(); };
 $("#autoBtn").onclick = () => { arcade.auto = !arcade.auto; render(); };

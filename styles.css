@@ -119,3 +119,16 @@ dialog label{display:block;margin:12px 0;font-weight:600;font-size:14px}dialog i
 @media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}.arcadeCol{position:static}.grid2,.grid3{grid-template-columns:1fr}}
 @media (max-width:600px){main{padding:14px}.top{padding:10px 14px}.brand small{display:none}.genres{grid-template-columns:1fr}.genres span{flex-direction:row;align-items:center;gap:8px}
   .cab{--ry:-6deg;--rx:2deg}.sprites{width:100%;justify-content:space-between}footer{flex-direction:column}}
+/* ---------- 터치 키패드 ---------- */
+.tpad{display:none}
+@media (pointer:coarse),(max-width:760px){
+  .tpad{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:12;margin-top:10px;padding:0 4px;pointer-events:none}
+  .tdir{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:6px}
+  .tdir .u{grid-area:1/2}.tdir .l{grid-area:2/1}.tdir .d{grid-area:2/2}.tdir .r{grid-area:2/3}
+  .tpad button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0;color:#fff;background:rgba(40,22,72,.86);border:1px solid rgba(255,255,255,.35);font-size:20px;box-shadow:none}
+  .tpad button.down{background:var(--acc)}
+  .tpad .tstart{font-size:13px;padding:0 12px;height:48px;color:var(--acc2);touch-action:manipulation}
+  .tpad .tA{width:88px;height:88px;border-radius:50%;font-size:30px;background:rgba(253,224,71,.92);color:#3b2400}
+  .hint{display:none}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:980px){.top{position:static;padding:3px 10px}.tpad{margin-top:-240px}.tpad .tstart{position:absolute;right:4px;bottom:100px}}
